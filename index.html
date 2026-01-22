@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriGlow Omni Pro | RECONOCIMIENTO TOTAL Y DETALLE MÁXIMO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;500;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --sage: #84a59d; --sage-dark: #6b8c85; --blush: #f7ede2; 
+            --clay: #f6bd60; --dark: #2f3e46; --white: #ffffff; 
+            --bg: #faf9f6; --accent: #e5989b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg); color: var(--dark); overflow-x: hidden; scroll-behavior: smooth; }
+
+        /* --- LUMI (SIN ALTERACIONES) --- */
+        #lumi-container { position: fixed; bottom: 30px; left: 30px; z-index: 10005; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+        .lumi-tag { background: var(--dark); color: white; padding: 4px 12px; border-radius: 10px; font-size: 0.75rem; font-weight: 800; margin-bottom: 8px; }
+        #lumi-mascot { animation: lumiDynamic 2.5s infinite ease-in-out; }
+        .strawberry-container { font-size: 75px; position: relative; }
+        .lumi-face { position: absolute; top: 55%; left: 50%; transform: translate(-50%, -40%); display: flex; flex-direction: column; align-items: center; }
+        .lumi-eyes { display: flex; gap: 14px; }
+        .lumi-eye { width: 9px; height: 11px; background: #2f3e46; border-radius: 50%; position: relative; }
+        .lumi-mouth { width: 14px; height: 7px; border-bottom: 3px solid #2f3e46; border-radius: 0 0 10px 10px; margin-top: 2px; }
+        .lumi-talking { animation: speak 0.2s infinite alternate; }
+        .lumi-bubble { position: absolute; bottom: 130px; left: 50%; transform: translateX(-50%); background: white; border: 2px solid var(--sage); padding: 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 800; width: 220px; text-align: center; display: none; z-index: 10006; }
+
+        /* --- MINI IA (10 FUNCIONES INTACTAS) --- */
+        #chat-window { position: fixed; bottom: 100px; right: 30px; width: 280px; height: 420px; background: white; border-radius: 25px; box-shadow: 0 20px 50px rgba(0,0,0,0.15); display: none; flex-direction: column; z-index: 10010; overflow: hidden; border: 1px solid #eee; }
+        #chat-window.active { display: flex; animation: fadeInUp 0.4s ease; }
+        .chat-header { background: var(--sage); color: white; padding: 15px; font-weight: 800; display: flex; justify-content: space-between; font-size: 0.9rem; }
+        .chat-body { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #fdfdfd; }
+        .bubble { padding: 12px; border-radius: 18px; font-size: 0.8rem; line-height: 1.4; background: white; border: 1px solid #f0f0f0; color: #444; }
+        .opt-grid { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 5px; }
+        .opt-btn { background: #fff; border: 1.5px solid var(--blush); padding: 10px; border-radius: 12px; cursor: pointer; text-align: left; font-size: 0.75rem; font-weight: 700; transition: 0.2s; color: var(--dark); }
+        .opt-btn:hover { background: var(--blush); border-color: var(--sage); }
+        #chat-trigger { position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px; background: var(--sage); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; cursor: pointer; z-index: 10009; color: white; }
+
+        /* --- CONTENIDO --- */
+        header { padding: 40px 20px 20px; text-align: center; }
+        h1 { font-family: 'Playfair Display', serif; font-size: 2.6rem; color: var(--sage); }
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        .calc-box { background: white; border-radius: 35px; padding: 30px; box-shadow: 0 15px 40px rgba(0,0,0,0.05); margin-bottom: 30px; }
+        textarea { width: 100%; height: 110px; border-radius: 20px; border: 2px solid #f0f0f0; padding: 18px; outline: none; margin-bottom: 15px; font-size: 1rem; }
+        .analysis-result { background: #f9f9f9; padding: 25px; border-radius: 25px; border-left: 6px solid var(--sage); display: none; margin-top: 20px; }
+        
+        .tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; }
+        .tab-btn { padding: 12px 25px; border-radius: 15px; border: none; background: #fff; font-weight: 700; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .tab-btn.active { background: var(--dark); color: white; transform: translateY(-2px); }
+        
+        .grid { display: none; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 25px; }
+        .grid.active { display: grid; }
+        .card { background: white; border-radius: 25px; padding: 25px; border: 1px solid #f0f0f0; line-height: 1.6; }
+        .how-to { font-size: 0.88rem; color: #444; margin-top: 12px; border-top: 2px solid var(--blush); padding-top: 15px; }
+        .tag { display: inline-block; background: var(--blush); color: var(--sage-dark); font-size: 0.7rem; font-weight: 800; padding: 4px 10px; border-radius: 8px; margin-bottom: 10px; text-transform: uppercase; }
+
+        @keyframes lumiDynamic { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes speak { 0% { height: 7px; } 100% { height: 11px; } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div id="lumi-container" onclick="lumiTalk()">
+        <div class="lumi-bubble" id="lumi-box">¡Soy Lumi! ✨</div>
+        <div class="lumi-tag">LUMI ✨</div>
+        <div id="lumi-mascot">
+            <div class="strawberry-container">🍓<div class="lumi-face">
+                <div class="lumi-eyes"><div class="lumi-eye"></div><div class="lumi-eye"></div></div>
+                <div class="lumi-mouth" id="lumi-mouth"></div>
+            </div></div>
+        </div>
+    </div>
+
+    <header><h1>NutriGlow Omni Pro</h1></header>
+
+    <div class="container">
+        <section class="calc-box">
+            <h2 style="font-size: 1.1rem; margin-bottom: 15px;">Motor de Inteligencia Alimentaria (Reconoce todo)</h2>
+            <textarea id="food-input" placeholder="Ej: Comí una manzana, un bolón de verde con queso y un encebollado..."></textarea>
+            <button onclick="calculate()" style="width:100%; padding:18px; border-radius:20px; border:none; background:var(--sage); color:white; font-weight:800; cursor:pointer; font-size: 1.1rem;">EJECUTAR ANÁLISIS UNIVERSAL</button>
+            
+            <div id="result-box" class="analysis-result">
+                <div style="font-weight: 800; color: var(--dark); font-size: 1.3rem; margin-bottom: 15px;">
+                    📊 <span id="r-kcal">0</span> Kcal | 💪 <span id="r-prot">0</span>g Proteína
+                </div>
+                <p id="recommendation" style="font-size: 1rem; margin-bottom: 20px; color: #555;"></p>
+                <div style="background: white; padding: 20px; border-radius: 18px; border: 2px dashed var(--accent);">
+                    <strong style="color: var(--accent); font-size: 1rem;">🔮 Proyección Lumi a Futuro:</strong>
+                    <p id="future-text" style="margin-top:10px; font-size: 0.95rem; color: #444;"></p>
+                </div>
+            </div>
+        </section>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('recetas')">🍳 10 Recetas Expertas</button>
+            <button class="tab-btn" onclick="switchTab('ejercicios')">💪 10 Guías Técnicas</button>
+            <button class="tab-btn" onclick="switchTab('tips')">💡 Bio-Científicos</button>
+        </div>
+
+        <div id="recetas" class="grid active"></div>
+        <div id="ejercicios" class="grid"></div>
+        <div id="tips" class="grid"></div>
+    </div>
+
+    <div id="chat-trigger" onclick="toggleChat()">✨</div>
+    <div id="chat-window">
+        <div class="chat-header"><span>Lumi IA Dinámica</span><button onclick="toggleChat()" style="color:white; background:none; border:none; cursor:pointer;">✕</button></div>
+        <div class="chat-body" id="chat-box"></div>
+    </div>
+
+    <script>
+        // --- BASE DE DATOS MASIVA Y NORMALIZADA ---
+        const foodDB = {
+            "manzana": [95, 0.5, "fruta"], "platano": [105, 1.2, "fruta"], "banano": [105, 1.2, "fruta"], "pera": [100, 0.6, "fruta"], 
+            "fresa": [33, 0.7, "fruta"], "bolon": [480, 11, "grasa-carbo"], "encebollado": [500, 35, "proteina"], "arroz": [200, 4, "carbo"],
+            "pollo": [220, 30, "proteina"], "carne": [250, 26, "proteina"], "pescado": [180, 22, "proteina"], "huevo": [75, 7, "proteina"],
+            "ensalada": [50, 2, "vegetal"], "pan": [150, 5, "carbo"], "papa": [120, 3, "carbo"], "queso": [110, 8, "lacteo"],
+            "leche": [120, 8, "lacteo"], "yogur": [110, 9, "lacteo"], "pizza": [300, 12, "procesado"], "hamburguesa": [550, 25, "procesado"],
+            "soda": [150, 0, "azucar"], "agua": [0, 0, "agua"], "cafe": [2, 0, "agua"], "aguacate": [160, 2, "grasa-sana"],
+            "avena": [150, 5, "carbo"], "atun": [120, 25, "proteina"], "camaron": [90, 20, "proteina"], "frijol": [150, 9, "vegetal"]
+        };
+
+        function calculate() {
+            const input = document.getElementById('food-input').value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            let kcal = 0, prot = 0, groups = new Set();
+            let keys = Object.keys(foodDB);
+            let found = false;
+
+            keys.forEach(key => {
+                if(input.includes(key)) {
+                    kcal += foodDB[key][0]; prot += foodDB[key][1];
+                    groups.add(foodDB[key][2]); found = true;
+                }
+            });
+
+            if(!found) { alert("¡Lumi necesita nombres de alimentos claros! Intenta: manzana, pollo, arroz, etc."); return; }
+
+            document.getElementById('result-box').style.display = 'block';
+            document.getElementById('r-kcal').innerText = kcal;
+            document.getElementById('r-prot').innerText = prot;
+
+            let rec = "**Lumi sugiere:** ";
+            let fut = "";
+
+            if(!groups.has("vegetal") && !groups.has("fruta")) { rec += "Añadir enzimas de frutas o vegetales frescos. "; fut += "La falta de fitonutrientes hoy causará rigidez en tus fascias lumbares mañana. "; }
+            if(prot < 30) { rec += "Elevar la proteína magra para reparación. "; fut += "Tus músculos no podrán sostener tu sacro, agravando el ardor lumbar en 48 horas. "; }
+            if(!groups.has("agua")) { rec += "Beber 2 vasos de agua ahora. "; fut += "Tus discos intervertebrales se deshidratarán, perdiendo altura y presionando nervios. "; }
+            
+            if(fut === "") fut = "Tu equilibrio es óptimo. Lumi predice una recuperación celular acelerada y una columna fuerte.";
+            document.getElementById('recommendation').innerHTML = rec;
+            document.getElementById('future-text').innerText = fut;
+            lumiTalk();
+        }
+
+        // --- MINI IA DINÁMICA (10 FUNCIONES) ---
+        const iaCore = {
+            inicio: { m: "¡Hola! Soy tu asistente Lumi. Elige una de mis 10 funciones expertas:", 
+                     o: [{t:"1. 😭 Dolor Espalda", n:"espalda"}, {t:"2. 🥗 Plan Nutri", n:"nutri"}, {t:"3. 🧠 Paz Mental", n:"paz"}, {t:"4. 💡 Tip Diario", n:"tip"}, {t:"5. 🍳 Cena Ligera", n:"cena"}, {t:"6. 💧 Recordatorio Agua", n:"agua"}, {t:"7. 🧘 Pausa Activa", n:"oficina"}, {t:"8. ✨ Frase Lumi", n:"frase"}, {t:"9. 🍎 Importancia Prot", n:"info"}, {t:"10. 💪 Reto Físico", n:"reto"}] },
+            espalda: { m: "Realiza el 'Puente Sacro': túmbate, dobla rodillas y eleva la cadera apretando glúteos 10 segundos. Repite 5 veces para descomprimir.", o: [{t:"Volver", n:"inicio"}] },
+            nutri: { m: "La cúrcuma con pimienta negra es el antiinflamatorio más potente para tu espalda baja. Úsala en tus comidas.", o: [{t:"Entendido", n:"inicio"}] },
+            paz: { m: "Cierra los ojos. Respira en 4 tiempos, mantén 4 y exhala en 4. La tensión muscular baja con la respiración.", o: [{t:"Hecho", n:"inicio"}] },
+            tip: { m: "Tip: Nunca duermas boca abajo; eso rectifica tu zona lumbar y genera ardor matutino.", o: [{t:"Anotado", n:"inicio"}] },
+            cena: { m: "Cena ideal: Salmón o Atún con espárragos. Proteína pura para regenerar tus discos mientras duermes.", o: [{t:"Rico", n:"inicio"}] },
+            agua: { m: "Tus discos lumbares son 80% agua. Bebe un vaso ahora mismo para lubricar tu columna.", o: [{t:"Voy!", n:"inicio"}] },
+            oficina: { m: "Levántate y estira los brazos al techo. Inclina el torso suavemente a cada lado 15 segundos.", o: [{t:"Listo", n:"inicio"}] },
+            frase: { m: "Cada célula de tu cuerpo está escuchando tus pensamientos. ¡Sé amable contigo hoy!", o: [{t:"✨", n:"inicio"}] },
+            info: { m: "Sin proteína, tus ligamentos espinales pierden elasticidad. Asegura al menos 25g en cada comida.", o: [{t:"Gracias", n:"inicio"}] },
+            reto: { m: "Reto: 15 sentadillas lentas enfocándote en mantener la espalda recta. ¡Hazlo ahora!", o: [{t:"¡Acepto!", n:"inicio"}] }
+        };
+
+        function renderIA(key) {
+            const b = document.getElementById('chat-box');
+            b.innerHTML = `<div class="bubble">${iaCore[key].m}</div><div class="opt-grid" id="ia-opts"></div>`;
+            iaCore[key].o.forEach(opt => {
+                const btn = document.createElement('button'); btn.className = "opt-btn"; btn.innerText = opt.t;
+                btn.onclick = () => renderIA(opt.n); document.getElementById('ia-opts').appendChild(btn);
+            });
+        }
+
+        function toggleChat() {
+            const w = document.getElementById('chat-window'); w.classList.toggle('active');
+            if(w.classList.contains('active')) renderIA('inicio');
+        }
+
+        function lumiTalk() {
+            const phrases = ["¡Eres maravillosa! 💖", "¡Lumi te cuida! ✨", "¡A brillar! 🍓", "¡Espalda fuerte! 💪", "¡Bebe agua! 💧"];
+            const b = document.getElementById('lumi-box'); const m = document.getElementById('lumi-mouth');
+            b.innerText = phrases[Math.floor(Math.random()*phrases.length)];
+            b.style.display = 'block'; m.classList.add('lumi-talking');
+            setTimeout(() => { b.style.display = 'none'; m.classList.remove('lumi-talking'); }, 3000);
+        }
+
+        function switchTab(id) {
+            document.querySelectorAll('.grid').forEach(g => g.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // --- CARGA DE CONTENIDO EXTENSO Y VARIADO ---
+        function loadContent() {
+            const rGrid = document.getElementById('recetas');
+            const eGrid = document.getElementById('ejercicios');
+            const tGrid = document.getElementById('tips');
+
+            const recetas = [
+                ["Salmón Sellado Premium", "<b>Proceso:</b> 1. Seca 200g de salmón. 2. Calienta sartén con 1 cdta de aceite de oliva. 3. Sella la piel 4 min sin mover. 4. Voltea y añade ajo machacado, zumo de medio limón y eneldo. 5. Cocina 2 min más a fuego bajo. Ideal para colágeno articular."],
+                ["Quinoa Real con Brócoli", "<b>Proceso:</b> 1. Lava 1 taza de quinoa hasta que el agua salga clara. 2. Hierve con 2 tazas de agua y una pizca de sal 12-15 min. 3. Saltea brócoli picado, zanahoria y jengibre rallado. 4. Mezcla todo. El jengibre reduce el dolor lumbar."],
+                ["Tostada Sacro-Proteica", "<b>Proceso:</b> 1. Tuesta una rebanada de pan de masa madre. 2. Machaca medio aguacate con limón y pimienta negra. 3. Haz un huevo poché (3 min en agua hirviendo con vinagre). 4. Coloca sobre el aguacate y añade semillas de chía."],
+                ["Pollo al Curry Antiinflamatorio", "<b>Proceso:</b> 1. Saltea 150g de pechuga en cubos. 2. Añade 1 cda de cúrcuma, media de comino y 100ml de leche de coco. 3. Agrega espinacas al final hasta que reduzcan. 4. Sirve con arroz integral. Desinflama nervios."],
+                ["Bowl de Camote y Garbanzos", "<b>Proceso:</b> 1. Corta camote en cubos y hornea con canela 25 min. 2. Mezcla con garbanzos cocidos y espinaca fresca. 3. Añade nueces trituradas para el magnesio muscular. 4. Adereza con yogur griego y limón."],
+                ["Omelette de Claras y Kale", "<b>Proceso:</b> 1. Saltea kale o espinaca con ajo. 2. Bate 4 claras y 1 yema. 3. Vierte sobre el vegetal en sartén antiadherente. 4. Cocina a fuego mínimo para que la proteína sea fácil de digerir. 5. Dobla y sirve."],
+                ["Pescado al Vapor 'En Papillote'", "<b>Proceso:</b> 1. En papel aluminio coloca un filete de pescado blanco. 2. Cubre con rodajas de cebolla, pimiento y limón. 3. Cierra herméticamente. 4. Hornea 15 min a 180°C. Conserva todos los minerales óseos."],
+                ["Smoothie Regenerador Lumbar", "<b>Proceso:</b> 1. En licuadora: 1 taza de leche de almendras, 1 taza de arándanos congelados, 1 scoop de proteína y 1 cda de linaza molida. 2. Licúa hasta que sea homogéneo. Los antioxidantes reparan tus discos."],
+                ["Ensalada de Atún y Manzana", "<b>Proceso:</b> 1. Mezcla atún al natural con media manzana verde picada. 2. Añade 2 cdas de yogur griego natural (sin azúcar) y apio. 3. Sirve sobre hojas de lechuga. La manzana aporta pectina para tu colon."],
+                ["Crema de Zapallo y Cúrcuma", "<b>Proceso:</b> 1. Hierve zapallo con una cebolla y un ajo. 2. Licúa con muy poca agua para textura densa. 3. Añade 1 cda de aceite de coco y una pizca generosa de cúrcuma. 4. Cena caliente para relajar el sistema nervioso."]
+            ];
+
+            const ejercicios = [
+                ["Puente Glúteo Sacro", "<b>Técnica:</b> Tumbada boca arriba, dobla rodillas apoyando pies. Eleva la cadera hacia el techo alineando hombros y rodillas. Aprieta glúteos al máximo 10 seg. Baja vértebra por vértebra. 15 repeticiones. Fortalece el sostén lumbar."],
+                ["Gato-Camello de Movilidad", "<b>Técnica:</b> En 4 puntos (manos y rodillas). Inhala arqueando la espalda abajo y mirando al techo. Exhala encorvando la espalda arriba mirando tu ombligo. Hazlo rítmico por 2 minutos. Lubrica cada vértebra."],
+                ["Estiramiento del Piramidal", "<b>Técnica:</b> Acostada, cruza el tobillo derecho sobre la rodilla izquierda. Sujeta tu muslo izquierdo y tira hacia el pecho. Mantén 30 seg sintiendo el estiramiento en el glúteo. Cambia de lado. Crucial para la ciática."],
+                ["Descompresión en Pared", "<b>Técnica:</b> Pega los glúteos a la base de la pared y estira las piernas verticalmente. Abre los brazos en cruz con palmas arriba. Respira profundo 5 minutos. La gravedad rehidrata tus discos lumbares."],
+                ["Torsión Espinal Sentada", "<b>Técnica:</b> Siéntate derecha, pies planos. Gira el torso a la derecha usando el respaldo de la silla para palanca suave. Mantén la espalda larga 20 seg. Cambia de lado. Libera la tensión de las vértebras medias."],
+                ["Posición del Niño (Balasana)", "<b>Técnica:</b> De rodillas, siéntate sobre talones. Baja la frente al suelo y estira los brazos lo más adelante que puedas. Siente cómo se abre tu zona lumbar. Mantén 1 min respirando hacia tu espalda baja."],
+                ["Extensión en Esfinge", "<b>Técnica:</b> Boca abajo, apoya antebrazos en el suelo alineados con hombros. Levanta suavemente el pecho mirando al frente sin forzar el cuello. Mantén 45 seg. Ayuda a devolver la curva natural a tu espalda."],
+                ["Zancada Abre-Caderas (Psoas)", "<b>Técnica:</b> Da un paso largo adelante, baja la rodilla trasera al suelo. Empuja la cadera hacia adelante manteniendo el torso erguido. Siente el estiramiento en la ingle. 30 seg por pierna. Un psoas tenso causa ardor sacro."],
+                ["Plancha Abdominal Estática", "<b>Técnica:</b> Apoya antebrazos y puntas de pies. Cuerpo recto como una tabla. Contrae abdomen y glúteos intensamente. Aguanta 40 segundos. Tu abdomen es la faja natural que protege tu columna."],
+                ["Masaje Sacro con Rodillas", "<b>Técnica:</b> Boca arriba, lleva ambas rodillas al pecho y abrázalas. Realiza círculos pequeños y lentos, sintiendo cómo el suelo masajea tu hueso sacro. 15 círculos a cada lado. Relaja el sistema nervioso."]
+            ];
+
+            const tips = [
+                ["Hidratación Crítica", "Tus discos son como esponjas; si no bebes agua mineralizada, pierden altura y tus huesos chocan causando ardor."],
+                ["La Magia del Magnesio", "El citrato de magnesio relaja los músculos que rodean tu sacro, evitando contracturas nocturnas."],
+                ["Higiene Postural 90/90", "Al sentarte, tus rodillas deben estar al mismo nivel que tu cadera. Si están más bajas, tu sacro sufre el triple de peso."],
+                ["Cúrcuma Activada", "Para que la cúrcuma desinflame tu espalda, mézclala siempre con una pizca de pimienta negra; aumenta su absorción un 2000%."]
+            ];
+
+            recetas.forEach(r => recetas.innerHTML += `<div class="card"><span class="tag">RECETA</span><h3>${r[0]}</h3><p class="how-to">${r[1]}</p></div>`);
+            ejercicios.forEach(e => ejercicios.innerHTML += `<div class="card"><span class="tag">EJERCICIO</span><h3>${e[0]}</h3><p class="how-to">${e[1]}</p></div>`);
+            tips.forEach(t => tips.innerHTML += `<div class="card"><span class="tag">BIO-CIENCIA</span><h3>${t[0]}</h3><p class="how-to">${t[1]}</p></div>`);
+            
+            // Corrección de asignación
+            rGrid.innerHTML = ""; eGrid.innerHTML = ""; tGrid.innerHTML = "";
+            recetas.forEach(r => rGrid.innerHTML += `<div class="card"><span class="tag">RECETA</span><h3>${r[0]}</h3><p class="how-to">${r[1]}</p></div>`);
+            ejercicios.forEach(e => eGrid.innerHTML += `<div class="card"><span class="tag">EJERCICIO</span><h3>${e[0]}</h3><p class="how-to">${e[1]}</p></div>`);
+            tips.forEach(t => tGrid.innerHTML += `<div class="card"><span class="tag">BIO-CIENCIA</span><h3>${t[0]}</h3><p class="how-to">${t[1]}</p></div>`);
+        }
+
+        window.onload = loadContent;
+    </script>
+</body>
+</html>
